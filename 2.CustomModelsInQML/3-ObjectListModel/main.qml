@@ -34,7 +34,8 @@ Window {
                 SpinBox{
                     editable: true
                     value : age
-                    Layout.fillWidth: true
+                    //Layout.fillWidth: true
+                    Layout.preferredWidth: 200
                     background: Rectangle{
                         color:"white"
                     }
