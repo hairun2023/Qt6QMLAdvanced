@@ -33,13 +33,18 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("personModel",QVariant::fromValue(personList));
 
     const QUrl url(u"qrc:/ObjectListModel/Main.qml"_qs);
-    QObject::connect(
-        &engine,
-        &QQmlApplicationEngine::objectCreationFailed,
-        &app,
-        []() { QCoreApplication::exit(-1); },
-        Qt::QueuedConnection);
+#if QT_VERSION >= QT_VERSION_CHECK(6,4,0)
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
+        &app, []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+#else
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
+        &app, [](QObject *obj, const QUrl &url) {
+            if (!obj) {
+                qWarning() << "QML load failed:" << url;
+                QCoreApplication::exit(-1);
+            }
+        }, Qt::QueuedConnection);
+#endif
     engine.load(url);
-
     return app.exec();
 }
